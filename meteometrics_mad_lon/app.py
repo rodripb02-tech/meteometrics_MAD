@@ -80,6 +80,46 @@ try:
 	)
 	datos_combinados.loc[es_pulgadas, "metrics.precipitation.unit"] = "mm"
 
+	df_total = datos_combinados
+
+	# Enriquece cada registro con rango térmico y lluvia acumulada anual.
+	df_total["thermal_range"] = (
+		df_total["metrics.temperature.max"] - df_total["metrics.temperature.min"]
+	)
+	df_total["cumulative_rain_year"] = df_total.groupby(
+		["city", "year"]
+	)["metrics.precipitation.avg"].cumsum()
+
+	# El índice aumenta con temperaturas altas y disminuye con lluvia normalizada.
+	lluvia_maxima = df_total["metrics.precipitation.avg"].max()
+	df_total["kpi.heat_stress_index"] = df_total["metrics.temperature.max"] * (
+		1 - df_total["metrics.precipitation.avg"] / lluvia_maxima
+	)
+
+	# Estandariza la temperatura media frente a la historia de cada ciudad.
+	temperatura_media = df_total["metrics.temperature.avg"]
+	media_historica_ciudad = df_total.groupby("city")[
+		"metrics.temperature.avg"
+	].transform("mean")
+	desviacion_historica_ciudad = df_total.groupby("city")[
+		"metrics.temperature.avg"
+	].transform("std")
+	df_total["kpi.temp_zscore"] = (
+		temperatura_media - media_historica_ciudad
+	) / desviacion_historica_ciudad
+
+	# Resume los promedios históricos y la lluvia total por ciudad.
+	resumen_ciudad = df_total.groupby("city", as_index=False).agg(
+		temperatura_media_historica=("metrics.temperature.avg", "mean"),
+		lluvia_total_mm=("metrics.precipitation.avg", "sum"),
+	)
+
+	# Resume los extremos absolutos de temperatura por año y ciudad.
+	resumen_anual = df_total.groupby(["city", "year"], as_index=False).agg(
+		temperatura_maxima_absoluta=("metrics.temperature.max", "max"),
+		temperatura_minima_absoluta=("metrics.temperature.min", "min"),
+	)
+
 	# 9. Guarda un resumen con los registros recibidos y eliminados.
 	informe = (
 		f"Registros iniciales: {registros_iniciales}\n"
@@ -89,6 +129,11 @@ try:
 		informe, encoding="utf-8"
 	)
 
-	print(datos_combinados)
+	print("DataFrame enriquecido:")
+	print(df_total)
+	print("\nResumen por ciudad:")
+	print(resumen_ciudad)
+	print("\nResumen anual por ciudad:")
+	print(resumen_anual)
 except requests.exceptions.RequestException as e:
 	print(f"Error en la petición: {e}")
