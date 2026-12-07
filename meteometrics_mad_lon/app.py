@@ -120,6 +120,19 @@ try:
 		temperatura_minima_absoluta=("metrics.temperature.min", "min"),
 	)
 
+	# Crea la carpeta de salida y guarda los tres DataFrames en formato Parquet.
+	carpeta_datos = Path(__file__).parent / "data"
+	carpeta_datos.mkdir(parents=True, exist_ok=True)
+	df_total.to_parquet(
+		carpeta_datos / "df_total.parquet", engine="pyarrow", index=False
+	)
+	resumen_ciudad.to_parquet(
+		carpeta_datos / "resumen_ciudad.parquet", engine="pyarrow", index=False
+	)
+	resumen_anual.to_parquet(
+		carpeta_datos / "resumen_anual.parquet", engine="pyarrow", index=False
+	)
+
 	# 9. Guarda un resumen con los registros recibidos y eliminados.
 	informe = (
 		f"Registros iniciales: {registros_iniciales}\n"
