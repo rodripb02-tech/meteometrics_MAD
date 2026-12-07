@@ -16,5 +16,5 @@ try:
 	response.raise_for_status()
 	raw_data_londres = response.json()
 	print(raw_data_londres[:2])
-except requests.exceptions.RequestException as error:
-	print(f"Error al obtener los datos meteorológicos: {error}")
+except requests.exceptions.RequestException as e:
+	print(f"Error en la petición: {e}")
