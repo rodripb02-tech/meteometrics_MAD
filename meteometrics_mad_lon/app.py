@@ -20,6 +20,30 @@ try:
 	datos_londres["city"] = "London"
 
 	datos_combinados = pd.concat([datos_madrid, datos_londres], ignore_index=True)
+
+	columnas_unidad = [
+		"metrics.temperature.unit",
+		"metrics.precipitation.unit",
+	]
+	columnas_metricas = [
+		columna
+		for columna in datos_combinados.columns
+		if columna.startswith("metrics.") and columna not in columnas_unidad
+	]
+	datos_combinados[columnas_metricas] = datos_combinados[columnas_metricas].replace(
+		",", ".", regex=True
+	)
+
+	columnas_texto = columnas_unidad + ["city"]
+	columnas_numericas = [
+		columna
+		for columna in datos_combinados.columns
+		if columna not in columnas_texto
+	]
+	datos_combinados[columnas_numericas] = datos_combinados[columnas_numericas].apply(
+		pd.to_numeric
+	)
+
 	print(datos_combinados)
 except requests.exceptions.RequestException as e:
 	print(f"Error en la petición: {e}")
