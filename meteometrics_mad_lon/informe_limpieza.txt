@@ -1,0 +1,2 @@
+Registros iniciales: 278
+Registros borrados (duplicados): 14
