@@ -1,3 +1,4 @@
+import pandas as pd
 import requests
 
 url_mad = "https://meteometrics.rlopez.org/historical-data/MAD"
@@ -8,13 +9,17 @@ try:
 	response = requests.get(url_mad)
 	response.raise_for_status()
 	raw_data_madrid = response.json()
-	print(raw_data_madrid[:2])
-	print()
+	datos_madrid = pd.json_normalize(raw_data_madrid)
+	datos_madrid["city"] = "Madrid"
 
 	# Realiza la petición para Londres
 	response = requests.get(url_lon)
 	response.raise_for_status()
 	raw_data_londres = response.json()
-	print(raw_data_londres[:2])
+	datos_londres = pd.json_normalize(raw_data_londres)
+	datos_londres["city"] = "London"
+
+	datos_combinados = pd.concat([datos_madrid, datos_londres], ignore_index=True)
+	print(datos_combinados)
 except requests.exceptions.RequestException as e:
 	print(f"Error en la petición: {e}")
