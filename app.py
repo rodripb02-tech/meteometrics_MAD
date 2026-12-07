@@ -1,4 +1,6 @@
 import requests
+#añadimos esto en el punto 2
+import pandas as pd
 
 api_url = "https://meteometrics.rlopez.org/historical-data/MAD"
 
@@ -9,6 +11,10 @@ try:
 
 	# Guardamos los datos en bruto en una variable en la memoria
 	raw_data = response.json()
-	print(raw_data)
+
+	# añadimos esto en el punto 2
+	df = pd.json_normalize(raw_data)
+	print(df)
+
 except requests.exceptions.RequestException as e:
 	print(f"Error en la petición: {e}")
